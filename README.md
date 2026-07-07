@@ -121,27 +121,27 @@ Accept: application/json
 
 ```mermaid
 flowchart TD
-    A[Мобильное приложение] -->|Получает push token| B[FCM / APNs]
-    A -->|Передает token на бэкенд| C[API Gateway]
+    A[Мобильное приложение] -->|Получает push токен| B[FCM / APNs]
+    A -->|Отправляет токен| C[API Gateway]
     C --> D[User Service]
-    D --> E[(База push-токенов и настроек)]
+    D --> E[(База push-токенов)]
 
-    F[Order Service] -->|order_cancelled| G[Message Broker]
-    H[Cart Service] -->|cart_abandoned| G
-    I[Marketing Service] -->|promo_campaign_created| G
+    F[Order Service] -->|Событие по заказу| G[Message Broker]
+    H[Cart Service] -->|Событие по корзине| G
+    I[Marketing Service] -->|Рекламная рассылка| G
 
     G --> J[Notification Service]
     J --> E
     J --> K[(Шаблоны уведомлений)]
-    J --> L[(История отправок)]
-    J --> M[Push Sender Worker]
+    J --> L[Push Sender Worker]
 
-    M -->|Android| N[Firebase Cloud Messaging]
-    M -->|iOS| O[Apple Push Notification service]
+    L -->|Android| M[Firebase Cloud Messaging]
+    L -->|iOS| N[Apple Push Notification service]
 
-    N --> A
-    O --> A
+    M --> O[Мобильное приложение пользователя]
+    N --> O
 ```
+Схема разделяет два процесса: регистрацию устройства для получения push-уведомлений и саму отправку уведомлений. Сначала приложение получает push токен и передает его на бэкенд. Потом сервис уведомлений использует сохраненный токен, чтобы отправить push через FCM или APNs.
 
 ### Основные компоненты
 
